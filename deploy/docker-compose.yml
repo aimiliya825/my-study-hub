@@ -1,0 +1,84 @@
+# MyStudyHub 生产级三容器一键编排（针对 2核2G 轻量云服务器专项调优）
+# 1) 复制 deploy/.env.example 为 deploy/.env 并修改强密码与 JWT 密钥
+# 2) 在项目根目录执行：docker compose --env-file deploy/.env -f deploy/docker-compose.yml up -d --build
+
+services:
+  mystudy-mysql:
+    image: mysql:8.0
+    container_name: mystudy-mysql
+    restart: always
+    # 针对 2核2G 轻量云降低 MySQL 内存占用（约 250~350MB），防止 OOM
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --innodb-buffer-pool-size=256M
+      - --performance-schema=OFF
+      - --max-connections=60
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD:-ChangeMe_MyStudy_2026!}
+      MYSQL_DATABASE: mystudy
+      TZ: Asia/Shanghai
+    # 安全加固：仅允许本机 127.0.0.1 调试访问，绝不把 3306 暴露给公网！
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ../mystudy-backend/mystudy-web/src/main/resources/sql/schema-mysql.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ../mystudy-backend/mystudy-web/src/main/resources/sql/data.sql:/docker-entrypoint-initdb.d/02-data.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 25s
+    networks:
+      - mystudy-net
+
+  mystudy-server:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    container_name: mystudy-server
+    restart: always
+    # 等 MySQL 健康检查通过后再启动后端，避免首次启动连库报错
+    depends_on:
+      mystudy-mysql:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: mysql
+      JAVA_OPTS: "-Xms128m -Xmx384m"
+      MYSQL_HOST: mystudy-mysql
+      MYSQL_PORT: 3306
+      MYSQL_DB: mystudy
+      MYSQL_USER: root
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-ChangeMe_MyStudy_2026!}
+      JWT_SECRET: ${JWT_SECRET:-Replace_With_Your_Own_At_Least_32_Chars_Secret_Key!}
+    # 后端同样仅监听容器内网 + 宿主机回环，对外统一由 Nginx 80 端口代理
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - upload_data:/app/uploads
+    networks:
+      - mystudy-net
+
+  mystudy-nginx:
+    image: nginx:1.27-alpine
+    container_name: mystudy-nginx
+    restart: always
+    depends_on:
+      - mystudy-server
+    ports:
+      - "80:80"
+    volumes:
+      - ../mystudy-frontend/dist:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - mystudy-net
+
+networks:
+  mystudy-net:
+    driver: bridge
+
+volumes:
+  mysql_data:
+  upload_data:

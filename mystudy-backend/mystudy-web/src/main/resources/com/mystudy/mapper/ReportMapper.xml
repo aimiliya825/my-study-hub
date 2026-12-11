@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mystudy.mapper.ReportMapper">
+
+    <select id="countNoteByStatus" resultType="java.util.Map">
+        SELECT
+            (CASE status
+                WHEN 1 THEN '未开始'
+                WHEN 2 THEN '学习中'
+                WHEN 3 THEN '已掌握'
+                WHEN 4 THEN '待复习'
+                ELSE '其他' END) AS label,
+            COUNT(*) AS total
+        FROM study_note
+        GROUP BY status
+        ORDER BY status ASC
+    </select>
+
+    <select id="countNoteByDifficulty" resultType="java.util.Map">
+        SELECT
+            (CASE difficulty
+                WHEN 1 THEN '入门'
+                WHEN 2 THEN '进阶'
+                WHEN 3 THEN '核心'
+                WHEN 4 THEN '面试高频'
+                ELSE '其他' END) AS name,
+            COUNT(*) AS total
+        FROM study_note
+        GROUP BY difficulty
+        ORDER BY difficulty ASC
+    </select>
+
+    <select id="countErrorByCategory" resultType="java.util.Map">
+        SELECT
+            (CASE category
+                WHEN 1 THEN 'HTTP/406/401'
+                WHEN 2 THEN 'MyBatis/SQL'
+                WHEN 3 THEN 'Spring事务/IoC'
+                WHEN 4 THEN 'Vue3/跨域'
+                WHEN 5 THEN 'Nginx/Docker'
+                ELSE '其他' END) AS name,
+            COUNT(*) AS total
+        FROM error_book
+        GROUP BY category
+        ORDER BY category ASC
+    </select>
+
+    <select id="countNoteBySubject" resultType="java.util.Map">
+        SELECT
+            COALESCE(s.name, '未分类草稿') AS label,
+            COUNT(*) AS total
+        FROM study_note n
+        LEFT JOIN subject s ON n.subject_id = s.id
+        GROUP BY s.name
+        ORDER BY total DESC
+    </select>
+
+</mapper>

@@ -1,0 +1,78 @@
+{
+  "code": 1,
+  "msg": "success",
+  "data": [
+    {
+      "id": 1,
+      "noteCode": "NOTE-001",
+      "title": "CSS 盒模型 border-box 与 Flex 橡皮筋布局",
+      "difficulty": 1,
+      "status": 3,
+      "statusName": "已掌握",
+      "studyMinutes": 45,
+      "subjectId": 1,
+      "subjectName": "前端基础",
+      "studyDate": "2026-12-01"
+    },
+    {
+      "id": 2,
+      "noteCode": "NOTE-002",
+      "title": "Vue3 ref 智能快递盒与 Axios async/await 异步请求",
+      "difficulty": 2,
+      "status": 2,
+      "statusName": "学习中",
+      "studyMinutes": 60,
+      "subjectId": 1,
+      "subjectName": "前端基础",
+      "studyDate": "2026-12-02"
+    },
+    {
+      "id": 3,
+      "noteCode": "NOTE-003",
+      "title": "SpringBoot3 三层架构 IoC 解耦与 406 报错排查",
+      "difficulty": 3,
+      "status": 1,
+      "statusName": "未开始",
+      "studyMinutes": 0,
+      "subjectId": 2,
+      "subjectName": "SpringBoot3",
+      "studyDate": "2026-12-04"
+    },
+    {
+      "id": 4,
+      "noteCode": "NOTE-004",
+      "title": "MyBatis #{} 预编译防注入与 PageHelper 分页红线",
+      "difficulty": 3,
+      "status": 1,
+      "statusName": "未开始",
+      "studyMinutes": 0,
+      "subjectId": 3,
+      "subjectName": "MySQL 与 MyBatis",
+      "studyDate": "2026-12-05"
+    },
+    {
+      "id": 5,
+      "noteCode": "NOTE-005",
+      "title": "JWT + Interceptor + ThreadLocal + AOP 全链路鉴权审计",
+      "difficulty": 4,
+      "status": 1,
+      "statusName": "未开始",
+      "studyMinutes": 0,
+      "subjectId": 2,
+      "subjectName": "SpringBoot3",
+      "studyDate": "2026-12-07"
+    },
+    {
+      "id": 6,
+      "noteCode": "NOTE-006",
+      "title": "随手记：如何用 AI 辅助生成高覆盖率 JUnit5 边界单测",
+      "difficulty": 2,
+      "status": 4,
+      "statusName": "待复习",
+      "studyMinutes": 30,
+      "subjectId": null,
+      "subjectName": null,
+      "studyDate": "2026-12-09"
+    }
+  ]
+}

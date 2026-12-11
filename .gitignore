@@ -1,0 +1,28 @@
+# IDE & OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Java / Maven
+target/
+*.class
+*.jar
+*.war
+*.log
+
+# Node / Vue3 / Vite
+node_modules/
+dist/
+.env.local
+.env.*.local
+npm-debug.log*
+
+# Local uploads, H2 data & machine-specific configs
+uploads/
+data/
+application-local.yml
+deploy/.env
+*.env
+mystudy-backend/.mvn/settings.xml

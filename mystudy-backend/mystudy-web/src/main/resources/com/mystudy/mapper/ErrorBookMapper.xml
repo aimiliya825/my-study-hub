@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mystudy.mapper.ErrorBookMapper">
+
+    <select id="list" resultType="com.mystudy.pojo.ErrorBook">
+        SELECT e.*, p.name AS plan_name
+        FROM error_book e
+        LEFT JOIN study_plan p ON e.plan_id = p.id
+        <where>
+            <if test="title != null and title != ''">
+                AND e.title LIKE CONCAT('%', #{title}, '%')
+            </if>
+            <if test="category != null">
+                AND e.category = #{category}
+            </if>
+            <if test="planId != null">
+                AND e.plan_id = #{planId}
+            </if>
+        </where>
+        ORDER BY e.update_time DESC, e.id DESC
+    </select>
+
+    <update id="updateById">
+        UPDATE error_book
+        <set>
+            <if test="errorCode != null and errorCode != ''">error_code = #{errorCode},</if>
+            <if test="title != null and title != ''">title = #{title},</if>
+            <if test="category != null">category = #{category},</if>
+            <if test="symptom != null">symptom = #{symptom},</if>
+            <if test="rootCause != null">root_cause = #{rootCause},</if>
+            <if test="solution != null">solution = #{solution},</if>
+            <if test="planId != null">plan_id = #{planId},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteByIds">
+        DELETE FROM error_book WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+</mapper>

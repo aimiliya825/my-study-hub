@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mystudy.mapper.NoteCheckpointMapper">
+
+    <insert id="insertBatch">
+        INSERT INTO note_checkpoint (note_id, start_date, review_date, topic, takeaway) VALUES
+        <foreach collection="list" item="cp" separator=",">
+            (#{cp.noteId}, #{cp.startDate}, #{cp.reviewDate}, #{cp.topic}, #{cp.takeaway})
+        </foreach>
+    </insert>
+
+    <delete id="deleteByNoteIds">
+        DELETE FROM note_checkpoint WHERE note_id IN
+        <foreach collection="noteIds" item="noteId" open="(" separator="," close=")">
+            #{noteId}
+        </foreach>
+    </delete>
+
+</mapper>

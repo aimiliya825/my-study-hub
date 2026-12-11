@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mystudy.mapper.StudyPlanMapper">
+
+    <!-- CASE WHEN 动态计算计划状态（未开始 / 冲刺中 / 已结营） -->
+    <select id="list" resultType="com.mystudy.pojo.StudyPlan">
+        SELECT p.*, s.name AS subject_name,
+               (CASE
+                    WHEN CURRENT_DATE &gt; p.end_date THEN '已结营'
+                    WHEN CURRENT_DATE &lt; p.begin_date THEN '未开始'
+                    ELSE '冲刺中'
+                END) AS status
+        FROM study_plan p
+        LEFT JOIN subject s ON p.subject_id = s.id
+        <where>
+            <if test="name != null and name != ''">
+                AND p.name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="begin != null and end != null">
+                AND p.end_date BETWEEN #{begin} AND #{end}
+            </if>
+        </where>
+        ORDER BY p.update_time DESC, p.id DESC
+    </select>
+
+    <update id="updateById">
+        UPDATE study_plan
+        <set>
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="goal != null">goal = #{goal},</if>
+            <if test="beginDate != null">begin_date = #{beginDate},</if>
+            <if test="endDate != null">end_date = #{endDate},</if>
+            subject_id = #{subjectId},
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+</mapper>
